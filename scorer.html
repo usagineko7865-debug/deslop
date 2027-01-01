@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slop Scorer — how AI-generic is your UI?</title>
+<style>
+  :root{--bg:#fff;--bg2:#f5f5f7;--ink:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--accent:#0071e3;--bad:#e8433a;--ok:#28a745;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.47;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 28px}
+  header{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:54px}
+  .mark{font-size:19px;font-weight:600;letter-spacing:-.02em}
+  .bar a{font-size:14px;color:var(--accent);text-decoration:none}
+  .hero{text-align:center;padding:64px 0 34px}
+  .hero .eyebrow{color:var(--accent);font-weight:600;font-size:17px;margin-bottom:8px}
+  .hero h1{font-size:54px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+  .hero p{font-size:20px;color:var(--muted);margin-top:14px;max-width:46ch;margin-left:auto;margin-right:auto}
+  .panel{max-width:760px;margin:10px auto 0;padding-bottom:80px}
+  textarea{width:100%;height:220px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-family:var(--mono);font-size:13px;line-height:1.6;resize:vertical;color:var(--ink);background:#fbfbfd}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .row{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:none;font-size:16px;font-weight:500;padding:12px 26px;border-radius:980px;cursor:pointer}
+  .btn:hover{background:#0077ed}
+  .link{background:none;border:none;color:var(--accent);font-size:15px;cursor:pointer}
+  /* result */
+  .result{margin-top:40px;display:none}
+  .card{border:1px solid var(--line);border-radius:22px;overflow:hidden}
+  .score{display:flex;align-items:center;gap:28px;padding:34px 34px;border-bottom:1px solid var(--line)}
+  .gauge{width:132px;height:132px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+  .gauge .n{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .gauge .g{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+  .score .verdict h2{font-size:27px;font-weight:700;letter-spacing:-.02em}
+  .score .verdict p{color:var(--muted);font-size:16px;margin-top:6px}
+  .tells{padding:10px 34px 30px}
+  .t{display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+  .t:first-child{border-top:0}
+  .t .x{color:var(--bad);font-weight:700;font-size:18px;line-height:1.3}
+  .t.pass .x{color:var(--ok)}
+  .t .body h3{font-size:16px;font-weight:600}
+  .t .body p{font-size:14px;color:var(--muted);margin-top:3px}
+  .t .body .fix{font-size:13px;color:var(--ink);margin-top:7px}
+  .t .body .fix b{color:var(--accent);font-weight:600}
+  .share{display:flex;gap:14px;align-items:center;margin-top:24px;flex-wrap:wrap}
+  .pill{font-size:13px;color:var(--muted)}
+  .cta{margin-top:40px;text-align:center;padding:34px;background:var(--bg2);border-radius:18px}
+  .cta h3{font-size:22px;font-weight:700;letter-spacing:-.02em}
+  .cta p{color:var(--muted);margin:8px 0 18px}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:12px;text-align:center}
+  @media(max-width:620px){.hero h1{font-size:38px}.score{flex-direction:column;text-align:center}}
+</style></head>
+<body>
+<header><div class="wrap bar"><div class="mark">Slop Scorer</div><a href="#">part of De&#8202;Slop ›</a></div></header>
+
+<section class="wrap hero">
+  <div class="eyebrow">Free · by De-Slop</div>
+  <h1>How AI-generic<br>is your UI?</h1>
+  <p>Paste your HTML, JSX or Tailwind. Get a Slop Score and exactly which tells to fix.</p>
+</section>
+
+<div class="wrap panel">
+  <textarea id="code" placeholder="Paste your component or page code here…"></textarea>
+  <div class="row">
+    <button class="btn" id="go">Score my UI</button>
+    <button class="link" id="sample">Try it with a slop example</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="card">
+      <div class="score">
+        <div class="gauge" id="gauge"><span class="n" id="num">0</span><span class="g" id="grade">—</span></div>
+        <div class="verdict"><h2 id="vtitle"></h2><p id="vsub"></p></div>
+      </div>
+      <div class="tells" id="tells"></div>
+    </div>
+    <div class="share">
+      <button class="btn" id="copy">Copy result</button>
+      <span class="pill">Screenshot it and tag <b>@pgpg399</b> — what did your stack score?</span>
+    </div>
+    <div class="cta">
+      <h3>Want your agent to stop shipping slop?</h3>
+      <p>The De-Slop rules file fixes these 12 tells before they happen.</p>
+      <a class="btn" href="#">Get the rules — free</a>
+    </div>
+  </div>
+</div>
+
+<footer>Slop Scorer · part of De-Slop · built by どんぐりラボ · @pgpg399 · runs entirely in your browser, nothing is uploaded</footer>
+
+<script>
+const TELLS=[
+  {id:'gradient',label:'Purple → blue gradient',weight:20,
+   test:c=>/linear-gradient[^;]*(#7c3aed|#6d28d9|#8b5cf6|#a855f7|#6366f1|#4f46e5|#2563eb|#3b82f6)/i.test(c)||/(from|via|to)-(purple|violet|indigo|fuchsia)-\d00/i.test(c)&&/(from|via|to)-(blue|indigo)-\d00/i.test(c)||/bg-gradient-to-[a-z]+[^"']*(purple|violet|indigo|fuchsia)/i.test(c),
+   why:'The default hero gradient. Every AI ships it.',fix:'Use <b>one flat accent</b> on a tinted near-white, not a gradient.'},
+  {id:'emoji',label:'Emoji as icons / in headings',weight:16,
+   test:c=>/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2728}\u{26A1}]/u.test(c),
+   why:'Emoji doing the work of real icons or headers.',fix:'Swap for <b>one consistent icon set</b> (Lucide/Phosphor). No decorative emoji.'},
+  {id:'hype',label:'Fake-cheery hype copy',weight:16,
+   test:c=>/supercharge|unlock the power|take your .* to the next level|revolutioni[sz]e|game[- ]?changer|seamlessl|effortlessl|elevate your|empower your/i.test(c),
+   why:'Copy that says nothing. "Supercharge your workflow!"',fix:'Be <b>specific</b>: "Exports in 8 seconds" beats "Supercharge".'},
+  {id:'cards3',label:'Three feature cards in a row',weight:12,
+   test:c=>/grid-cols-3|grid-template-columns:\s*(repeat\(3|1fr 1fr 1fr)/i.test(c),
+   why:'The centered-hero → three-cards layout everyone ships.',fix:'Break symmetry. A <b>list with hairline dividers</b> often beats cards.'},
+  {id:'shadow',label:'A shadow on everything',weight:12,
+   test:c=>((c.match(/shadow-(lg|xl|2xl)/g)||[]).length>=2)||((c.match(/box-shadow/g)||[]).length>=3),
+   why:'shadow-lg on every card as the whole identity.',fix:'<b>1px hairline borders</b> over shadows. Shadows only for real overlays.'},
+  {id:'round',label:'Over-rounded everything',weight:10,
+   test:c=>((c.match(/rounded-(2xl|3xl|full)/g)||[]).length>=3),
+   why:'rounded-2xl / pill everything.',fix:'One <b>small, consistent radius</b> (4–8px).'},
+  {id:'graybg',label:'Default gray background',weight:8,
+   test:c=>/bg-gray-(50|100)|#f9fafb|#f3f4f6|#f5f5f5/i.test(c),
+   why:'The tell-tale gray-50 canvas.',fix:'A <b>near-white with a tint</b> (warm #faf8f4 / cool #f6f7f9).'},
+  {id:'glass',label:'Glassmorphism + blur',weight:8,
+   test:c=>/backdrop-blur|backdrop-filter:\s*blur|bg-white\/\d0|bg-opacity-\d0/i.test(c),
+   why:'Frosted glass + glow as the whole look.',fix:'Use it <b>once</b>, if at all. Not as the identity.'},
+  {id:'center',label:'Everything centered',weight:8,
+   test:c=>((c.match(/text-center/g)||[]).length>=3),
+   why:'Center-aligned body and equal-weight layout.',fix:'<b>Left-align body</b>. Give one element the focus.'}
+];
+const SAMPLE=`<section class="bg-gray-50 text-center py-20">
+  <div class="bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl shadow-xl p-10">
+    <h1 class="text-4xl font-extrabold">🚀 Supercharge Your Workflow</h1>
+    <p>Unlock the power of AI to transform how you work. ✨</p>
+    <div class="flex gap-3 justify-center">
+      <button class="rounded-full shadow-lg bg-white">Get Started</button>
+      <button class="rounded-full shadow-lg">Learn More</button>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mt-6">
+      <div class="rounded-2xl shadow-lg text-center">⚡ Fast</div>
+      <div class="rounded-2xl shadow-lg text-center">🔒 Secure</div>
+      <div class="rounded-2xl shadow-lg text-center">💡 Smart</div>
+    </div>
+  </div>
+</section>`;
+const $=id=>document.getElementById(id);
+$('sample').onclick=()=>{$('code').value=SAMPLE;};
+$('go').onclick=run;
+function run(){
+  const c=$('code').value||'';
+  if(c.trim().length<10){$('code').focus();return;}
+  let score=0;const hits=[];
+  TELLS.forEach(t=>{const on=t.test(c);if(on){score+=t.weight;}hits.push({...t,on});});
+  score=Math.min(100,score);
+  const found=hits.filter(h=>h.on).length;
+  // grade
+  let grade,vt,vs,col;
+  if(score===0){grade='A';vt='Clean.';vs='No AI tells detected. A designer would sign this.';col=getComputedStyle(document.body).getPropertyValue('--ok');}
+  else if(score<=30){grade='B';vt='Mostly clean.';vs='A couple of tells. Quick fixes below.';col='#2fa84f';}
+  else if(score<=55){grade='C';vt='Getting sloppy.';vs='Reads as AI-made in places.';col='#d39b00';}
+  else if(score<=75){grade='D';vt='Heavy slop.';vs='This looks like every other AI site.';col='#e8761a';}
+  else{grade='F';vt='Peak slop.';vs='The full purple-gradient starter pack.';col='#e8433a';}
+  const g=$('gauge');g.style.background=score===0?'#e8f6ec':'#fbe9e7';g.style.border='6px solid '+col;
+  $('num').textContent=score;$('num').style.color=col;$('grade').textContent='Slop · '+grade;$('grade').style.color=col;
+  $('vtitle').textContent=vt;$('vsub').textContent=found+' of 9 tells found · '+vs;
+  $('tells').innerHTML=hits.map(h=>`<div class="t ${h.on?'':'pass'}"><div class="x">${h.on?'✕':'✓'}</div><div class="body"><h3>${h.label}</h3>${h.on?`<p>${h.why}</p><div class="fix">Fix: ${h.fix}</div>`:'<p>Not detected.</p>'}</div></div>`).join('');
+  $('result').style.display='block';
+  $('result').scrollIntoView({behavior:'smooth'});
+  window.__last={score,grade,found};
+}
+$('copy').onclick=()=>{const l=window.__last||{score:0,grade:'A',found:0};
+  navigator.clipboard&&navigator.clipboard.writeText(`My UI scored ${l.score}/100 on the Slop Scale (grade ${l.grade}, ${l.found} AI tells) — check yours: [link] #deslop`);
+  $('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy result',1600);};
+</script>
+</body></html>
