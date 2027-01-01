@@ -73,9 +73,11 @@
       <div class="tells" id="tells"></div>
     </div>
     <div class="share">
-      <button class="btn" id="copy">Copy result</button>
-      <span class="pill">Screenshot it and tag <b>@pgpg399</b> — what did your stack score?</span>
+      <button class="btn" id="dlcard">⬇ Download share card</button>
+      <button class="btn" id="copy" style="background:#1d1d1f">Copy result text</button>
+      <span class="pill">Post your card — what did your stack score?</span>
     </div>
+    <canvas id="card" width="1200" height="630" style="display:none"></canvas>
     <div class="cta">
       <h3>Want your agent to stop shipping slop?</h3>
       <p>The De-Slop rules file fixes these 12 tells before they happen.</p>
@@ -154,10 +156,36 @@ function run(){
   $('tells').innerHTML=hits.map(h=>`<div class="t ${h.on?'':'pass'}"><div class="x">${h.on?'✕':'✓'}</div><div class="body"><h3>${h.label}</h3>${h.on?`<p>${h.why}</p><div class="fix">Fix: ${h.fix}</div>`:'<p>Not detected.</p>'}</div></div>`).join('');
   $('result').style.display='block';
   $('result').scrollIntoView({behavior:'smooth'});
-  window.__last={score,grade,found};
+  window.__last={score,grade,found,col,vt};
 }
+function drawCard(){
+  const l=window.__last;if(!l)return;
+  const cv=document.getElementById('card'),x=cv.getContext('2d'),W=1200,H=630;
+  x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+  // left: gauge
+  const gx=300,gy=300,r=150;
+  x.fillStyle=l.score===0?'#e8f6ec':'#fbe9e7';x.beginPath();x.arc(gx,gy,r,0,7);x.fill();
+  x.lineWidth=14;x.strokeStyle=l.col;x.beginPath();x.arc(gx,gy,r,0,7);x.stroke();
+  x.fillStyle=l.col;x.textAlign='center';
+  x.font='800 120px -apple-system,Segoe UI,system-ui,sans-serif';x.fillText(l.score,gx,gy+26);
+  x.font='700 24px -apple-system,sans-serif';x.fillText('SLOP · '+l.grade,gx,gy+70);
+  // right: text
+  x.textAlign='left';x.fillStyle='#1d1d1f';
+  x.font='700 54px -apple-system,Segoe UI,sans-serif';x.fillText(l.vt,520,250);
+  x.fillStyle='#6e6e73';x.font='400 30px -apple-system,sans-serif';
+  x.fillText(l.found+' of 9 AI tells found',520,305);
+  x.fillStyle='#0071e3';x.font='600 26px -apple-system,sans-serif';
+  x.fillText('How AI-generic is your UI?',520,380);
+  // footer
+  x.strokeStyle='#d2d2d7';x.lineWidth=1;x.beginPath();x.moveTo(80,540);x.lineTo(1120,540);x.stroke();
+  x.fillStyle='#1d1d1f';x.font='700 26px -apple-system,sans-serif';x.fillText('Slop Scorer',80,585);
+  x.fillStyle='#6e6e73';x.font='400 24px -apple-system,sans-serif';x.textAlign='right';
+  x.fillText('usagineko7865-debug.github.io/deslop',1120,585);
+  cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='slop-score-'+l.score+'.png';a.click();});
+}
+document.getElementById('dlcard').onclick=drawCard;
 $('copy').onclick=()=>{const l=window.__last||{score:0,grade:'A',found:0};
-  navigator.clipboard&&navigator.clipboard.writeText(`My UI scored ${l.score}/100 on the Slop Scale (grade ${l.grade}, ${l.found} AI tells) — check yours: [link] #deslop`);
-  $('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy result',1600);};
+  navigator.clipboard&&navigator.clipboard.writeText(`My UI scored ${l.score}/100 on the Slop Scale (grade ${l.grade}, ${l.found} AI tells). Check yours → https://usagineko7865-debug.github.io/deslop/scorer.html`);
+  $('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy result text',1600);};
 </script>
 </body></html>
