@@ -4,7 +4,7 @@
 
 ### Design rules that stop your AI coding agent shipping the same website as everyone else.
 
-[**Try the Slop Scorer →**](https://usagineko7865-debug.github.io/deslop/scorer.html) · [**Get the rules**](#quick-start) · [**Pro pack**](https://gumroad.com/l/deslop)
+[**Try the Slop Scorer →**](https://usagineko7865-debug.github.io/deslop/scorer.html) · [**Get the rules**](#quick-start) · [**★ Star to follow**](https://github.com/usagineko7865-debug/deslop)
 
 ![MIT License](https://img.shields.io/badge/license-MIT-black) ![Works with Claude Code · Cursor · Copilot](https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Copilot-0071e3)
 
@@ -62,7 +62,7 @@ Paste your code into the **[Slop Scorer](https://usagineko7865-debug.github.io/d
 
 ## Free vs Pro
 
-| | Free core | [Pro pack — $24](https://gumroad.com/l/deslop) |
+| | Free core | Pro pack — *coming soon* |
 |---|---|---|
 | The rules file | ✓ | ✓ |
 | The 12 tells + fixes | ✓ | ✓ |
