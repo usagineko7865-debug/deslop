@@ -64,7 +64,7 @@ Paste your code into the **[Slop Scorer](https://usagineko7865-debug.github.io/d
 
 The same problem hits text. Paste an email, post, or docs into the **[Writing Slop Scorer](https://usagineko7865-debug.github.io/deslop/writing-scorer.html)** (beta) — it flags the writing tells (*delve*, *not just X but Y*, em-dash overuse, hype verbs, "in today's fast-paced world") and scores you 0–100. Also fully in-browser.
 
-De-Slop is growing from UI into every place AI leaves a tell — **writing now, images and video on the roadmap.**
+De-Slop is growing from UI into every place AI leaves a tell — writing now, images and video next. See the field guides: [why AI sites look the same](https://usagineko7865-debug.github.io/deslop/guide.html) · [how to spot AI images & video](https://usagineko7865-debug.github.io/deslop/ai-media-tells.html).
 
 ## Free vs Pro
 
