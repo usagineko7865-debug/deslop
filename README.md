@@ -60,6 +60,12 @@ Paste your code into the **[Slop Scorer](https://usagineko7865-debug.github.io/d
 
 **[Score your UI →](https://usagineko7865-debug.github.io/deslop/scorer.html)**
 
+## Is my *writing* already slop?
+
+The same problem hits text. Paste an email, post, or docs into the **[Writing Slop Scorer](https://usagineko7865-debug.github.io/deslop/writing-scorer.html)** (beta) — it flags the writing tells (*delve*, *not just X but Y*, em-dash overuse, hype verbs, "in today's fast-paced world") and scores you 0–100. Also fully in-browser.
+
+De-Slop is growing from UI into every place AI leaves a tell — **writing now, images and video on the roadmap.**
+
 ## Free vs Pro
 
 | | Free core | Pro pack — *coming soon* |

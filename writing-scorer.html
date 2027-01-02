@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing Slop Scorer — how AI does your text sound?</title>
+<meta name="description" content="Paste any text and see how much it sounds AI-generated. Flags the tells — 'delve', 'not just X but Y', em-dash overuse, hype verbs — and shows how to fix each. Runs in your browser.">
+<meta property="og:title" content="Writing Slop Scorer — how AI does your text sound?">
+<meta property="og:description" content="Paste text, get a 0–100 AI-slop score and the specific tells to fix.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--acc:#0071e3;--panel:#f5f5f7}
+body{background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 32px}
+nav{border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;height:56px;font-size:14px}
+.bar .logo{font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+header{padding:64px 0 36px}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+h1{font-size:42px;line-height:1.1;font-weight:600;letter-spacing:-.022em;max-width:20ch;margin-bottom:16px}
+.lede{font-size:19px;color:var(--mut);max-width:58ch;letter-spacing:-.01em}
+textarea{width:100%;height:190px;border:1px solid var(--line);border-radius:10px;padding:16px;font-size:15px;font-family:ui-monospace,Menlo,monospace;line-height:1.55;resize:vertical;color:var(--ink);background:#fff}
+textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,113,227,.12)}
+.row{display:flex;gap:12px;margin-top:14px;align-items:center}
+.btn{background:var(--ink);color:#fff;border:none;font-size:15px;padding:12px 22px;border-radius:8px;cursor:pointer;font-weight:500}
+.btn.acc{background:var(--acc)}
+.ghost{background:none;border:none;color:var(--acc);font-size:14px;cursor:pointer}
+#result{display:none;padding:34px 0 80px}
+.score{display:flex;align-items:center;gap:26px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.gauge{width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto}
+.gauge .v{font-size:46px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.gauge .g{font-size:13px;font-weight:600;margin-top:4px}
+.verdict h2{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.verdict p{color:var(--mut);font-size:16px}
+.tells{padding-top:8px}
+.t{display:grid;grid-template-columns:30px 1fr;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.t .x{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;margin-top:2px}
+.t.on .x{background:#c5303e}.t.pass .x{background:#379a5a}
+.t h3{font-size:17px;font-weight:600;margin-bottom:5px}
+.t.pass h3{color:var(--mut);font-weight:500}
+.t p{font-size:14.5px;color:var(--mut);margin-bottom:7px}
+.t .hit{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#c5303e;background:#fbe9e7;padding:1px 6px;border-radius:4px}
+.t .fix{font-size:14px;color:var(--ink);background:var(--panel);border-left:2px solid var(--acc);padding:9px 13px;border-radius:0 4px 4px 0;margin-top:8px}
+.share{display:flex;gap:12px;align-items:center;margin-top:26px;flex-wrap:wrap}
+.pill{font-size:13px;color:var(--mut)}
+canvas{display:none}
+footer{border-top:1px solid var(--line);padding:26px 0;font-size:13px;color:var(--mut);text-align:center}
+</style></head><body>
+<nav><div class="wrap bar">
+  <a class="logo" href="./">De-Slop</a>
+  <div><a href="scorer.html">UI Scorer</a> &nbsp;·&nbsp; <a href="guide.html">Guide</a> &nbsp;·&nbsp; <a href="https://github.com/usagineko7865-debug/deslop">GitHub</a></div>
+</div></nav>
+<header><div class="wrap">
+  <div class="eyebrow">Writing · beta</div>
+  <h1>How AI does your writing sound?</h1>
+  <p class="lede">Paste any text — an email, a post, a paragraph of docs. It flags the tells that make writing read as AI-generated, and shows how to fix each. Runs entirely in your browser.</p>
+</div></header>
+<main class="wrap">
+  <textarea id="in" placeholder="Paste your text here..."></textarea>
+  <div class="row">
+    <button class="btn acc" id="go">Score my writing</button>
+    <button class="ghost" id="sample">Try it with an AI-slop example</button>
+  </div>
+
+  <div id="result">
+    <div class="score">
+      <div class="gauge" id="gauge"><div class="v" id="sval">0</div><div class="g" id="sgrade">A</div></div>
+      <div class="verdict"><h2 id="vt">—</h2><p id="vp"></p></div>
+    </div>
+    <div class="tells" id="tells"></div>
+    <div class="share">
+      <button class="btn" id="dlcard">⬇ Download share card</button>
+      <button class="btn" id="copy" style="background:var(--acc)">Copy result text</button>
+      <span class="pill">Post your score — how human does your stack write?</span>
+    </div>
+    <canvas id="card" width="1200" height="630"></canvas>
+  </div>
+</main>
+<footer>De-Slop · kill the AI tells in UI and writing · <a href="https://github.com/usagineko7865-debug/deslop">MIT</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const TELLS=[
+ {id:'delve',label:'“Delve / tapestry / realm” vocabulary',w:14,
+  test:t=>t.match(/\b(delve|delving|tapestry|testament to|realm of|navigating the|in the world of|landscape of|treasure trove)\b/ig),
+  why:'The signature LLM word-hoard.',fix:'Cut them. Say the plain thing: “look at”, “area”, “proof of”.'},
+ {id:'notjust',label:'“Not just X, but Y” construction',w:12,
+  test:t=>t.match(/\bnot (just|only)\b[^.?!\n]{0,60}?\bbut( also)?\b/ig),
+  why:'The reflexive AI sentence shape.',fix:'Make one clear claim. Drop the see-saw.'},
+ {id:'fastpaced',label:'“In today’s fast-paced world”',w:12,
+  test:t=>t.match(/\bin (today'?s|an? (era|age|world) of|the (age|era|world) of)\b[^.?!\n]{0,30}|fast-paced world|ever-(changing|evolving)\b/ig),
+  why:'Throat-clearing opener that says nothing.',fix:'Delete the intro. Start at the first real point.'},
+ {id:'hype',label:'Hype verbs (unlock, leverage, elevate…)',w:11,
+  test:t=>t.match(/\b(unlock|leverage|elevate|supercharge|seamless(ly)?|robust|game-?changer|harness|unleash|embark|dive into|empower|streamline|cutting-edge)\b/ig),
+  why:'Marketing filler with no content.',fix:'Replace with the concrete verb: “use”, “cuts setup to 2 min”.'},
+ {id:'note',label:'“It’s important to note that…”',w:10,
+  test:t=>t.match(/\bit'?s (important|worth) (to )?(note|noting|mention|mentioning)\b|it is important to (note|realize|understand)\b/ig),
+  why:'Hedging scaffolding.',fix:'If it matters, just say it. Delete the frame.'},
+ {id:'transitions',label:'Stacked transitions (Moreover, Furthermore…)',w:9,
+  test:t=>{const m=t.match(/\b(moreover|furthermore|additionally|in addition)\b/ig);return m&&m.length>=2?m:null;},
+  why:'Essay-bot connective tissue.',fix:'Let sentences follow each other. Use “and”, or nothing.'},
+ {id:'ruleofthree',label:'Relentless rule-of-three lists',w:9,
+  test:t=>{const m=t.match(/\b\w+, \w+,? and \w+\b/ig);return m&&m.length>=3?m:null;},
+  why:'Everything comes in tidy triples.',fix:'Vary list length. Sometimes two items, sometimes five.'},
+ {id:'conclusion',label:'“In conclusion / I hope this helps”',w:9,
+  test:t=>t.match(/\b(in conclusion|in summary|to sum up|overall,|i hope this helps|hope this helps|great question|certainly!|absolutely!)\b/ig),
+  why:'Chat-assistant bookends.',fix:'End on the last real point. No wrap-up sentence.'},
+ {id:'whether',label:'“Whether you’re a …, …” setup',w:8,
+  test:t=>t.match(/\bwhether you(')?re an?\b[^,.\n]{1,40},/ig),
+  why:'The one-size audience hedge.',fix:'Write to one reader. Cut the “whether you’re…”.'},
+ {id:'emdash',label:'Em-dash overuse',w:8,
+  test:t=>{const m=t.match(/—/g);return m&&m.length>=3?m:null;},
+  why:'Three or more em dashes in a short text.',fix:'Keep one at most. Use periods or commas instead.'},
+ {id:'emoji',label:'Emoji sprinkled in prose',w:8,
+  test:t=>t.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u2728\u2705\u274C\u2714]/ug),
+  why:'✨ 🚀 ✅ as decoration in body text.',fix:'Remove them. Let the words carry it.'}
+];
+const SAMPLE=`In today's fast-paced world, it's important to note that great writing is not just about words — it's about connection. Let's delve into the realm of communication. ✨
+
+Moreover, by leveraging cutting-edge techniques, you can unlock your potential and elevate your craft. Furthermore, whether you're a beginner or a seasoned pro, these seamless, robust, game-changing tips will supercharge your results.
+
+In conclusion, writing is a tapestry of clarity, creativity, and confidence. I hope this helps! 🚀`;
+function grade(s){return s<=15?'A':s<=35?'B':s<=55?'C':s<=75?'D':'F'}
+function colour(s){return s<=15?'#379a5a':s<=45?'#c98a00':'#c5303e'}
+function run(){
+  const t=$('in').value||'';
+  if(t.trim().length<12){$('vt').textContent='Paste a bit more text';$('result').style.display='block';$('tells').innerHTML='';$('vp').textContent='Need a sentence or two to judge.';$('sval').textContent='–';return;}
+  let raw=0,max=0,found=0,hits=[];
+  TELLS.forEach(T=>{max+=T.w;const m=T.test(t);const on=!!(m&&m.length);if(on){raw+=T.w;found++;}hits.push({T,on,sample:on?[...new Set(m.map(x=>(''+x).trim()))].slice(0,3):[]});});
+  const score=Math.round(raw/max*100);
+  const col=colour(score),g=grade(score);
+  const vt=score===0?'Reads human.':score<=20?'Mostly human.':score<=45?'A few AI tells.':score<=70?'Distinctly AI.':'Peak AI slop.';
+  $('sval').textContent=score;$('sval').style.color=col;$('sgrade').textContent='SLOP · '+g;$('sgrade').style.color=col;
+  $('gauge').style.background=score<=15?'#e8f6ec':(score<=45?'#fdf4e3':'#fbe9e7');
+  $('gauge').style.border='6px solid '+col;
+  $('vt').textContent=vt;
+  $('vp').textContent=found+' of '+TELLS.length+' writing tells found · score '+score+'/100 (grade '+g+')';
+  $('tells').innerHTML=hits.map(h=>`<div class="t ${h.on?'on':'pass'}"><div class="x">${h.on?'✕':'✓'}</div><div><h3>${h.T.label}</h3>${h.on?`<p>${h.T.why} ${h.sample.length?'Found: '+h.sample.map(s=>`<span class="hit">${s.replace(/</g,'&lt;')}</span>`).join(' '):''}</p><div class="fix"><b>Fix:</b> ${h.T.fix}</div>`:`<p>Clear.</p>`}</div></div>`).join('');
+  $('result').style.display='block';$('result').scrollIntoView({behavior:'smooth'});
+  window.__last={score,grade:g,found,col,vt};
+}
+function drawCard(){
+  const l=window.__last;if(!l)return;
+  const cv=$('card'),x=cv.getContext('2d'),W=1200,H=630;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const gx=300,gy=300,r=150;
+  x.fillStyle=l.score<=15?'#e8f6ec':(l.score<=45?'#fdf4e3':'#fbe9e7');x.beginPath();x.arc(gx,gy,r,0,7);x.fill();
+  x.lineWidth=14;x.strokeStyle=l.col;x.beginPath();x.arc(gx,gy,r,0,7);x.stroke();
+  x.fillStyle=l.col;x.textAlign='center';
+  x.font='800 116px -apple-system,Segoe UI,sans-serif';x.fillText(l.score,gx,gy+24);
+  x.font='700 24px -apple-system,sans-serif';x.fillText('SLOP · '+l.grade,gx,gy+70);
+  x.textAlign='left';x.fillStyle='#1d1d1f';
+  x.font='700 52px -apple-system,Segoe UI,sans-serif';x.fillText(l.vt,520,250);
+  x.fillStyle='#6e6e73';x.font='400 29px -apple-system,sans-serif';x.fillText(l.found+' of 11 AI writing tells found',520,304);
+  x.fillStyle='#0071e3';x.font='600 26px -apple-system,sans-serif';x.fillText('How AI does your writing sound?',520,380);
+  x.strokeStyle='#d2d2d7';x.lineWidth=1;x.beginPath();x.moveTo(80,540);x.lineTo(1120,540);x.stroke();
+  x.fillStyle='#1d1d1f';x.font='700 26px -apple-system,sans-serif';x.fillText('Writing Slop Scorer',80,585);
+  x.fillStyle='#6e6e73';x.font='400 24px -apple-system,sans-serif';x.textAlign='right';
+  x.fillText('usagineko7865-debug.github.io/deslop',1120,585);
+  cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='writing-slop-'+l.score+'.png';a.click();});
+}
+$('go').onclick=run;
+$('sample').onclick=()=>{$('in').value=SAMPLE;run();};
+$('dlcard').onclick=drawCard;
+$('copy').onclick=()=>{const l=window.__last||{score:0,grade:'A',found:0};
+  navigator.clipboard&&navigator.clipboard.writeText(`My writing scored ${l.score}/100 on the AI Slop Scale (grade ${l.grade}, ${l.found} tells). Check yours → https://usagineko7865-debug.github.io/deslop/writing-scorer.html`);
+  $('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy result text',1600);};
+</script>
+</body></html>
