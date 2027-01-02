@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 12 AI design tells — why AI-built sites all look the same, and how to fix each | De-Slop</title>
+<meta name="description" content="AI coding agents ship the same generic website: purple gradient hero, three emoji cards, 'Supercharge your workflow'. Here are the 12 tells that give it away and the fix for each.">
+<meta property="og:title" content="The 12 AI design tells — and how to fix each">
+<meta property="og:description" content="Why AI-built websites all look the same, and the specific fix for each of the 12 tells.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--acc:#0071e3;--panel:#f5f5f7}
+body{background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 32px}
+nav{border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;height:56px;font-size:14px}
+.bar .logo{font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+header{padding:80px 0 56px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:22px}
+h1{font-size:46px;line-height:1.08;font-weight:600;letter-spacing:-.022em;max-width:18ch;margin-bottom:22px}
+.lede{font-size:20px;color:var(--mut);max-width:60ch;letter-spacing:-.01em}
+.list{padding:24px 0 8px}
+.tell{padding:34px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:52px 1fr;gap:20px}
+.tell .n{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--mut);padding-top:6px}
+.tell h3{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-bottom:10px}
+.tell p{font-size:16px;color:var(--mut);max-width:62ch;margin-bottom:12px}
+.fix{font-size:15.5px;color:var(--ink);background:var(--panel);border-left:2px solid var(--acc);padding:12px 16px;border-radius:0 4px 4px 0;max-width:62ch}
+.fix b{font-weight:600}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.cta{padding:70px 0 90px;text-align:center}
+.cta h2{font-size:30px;font-weight:600;letter-spacing:-.02em;margin-bottom:14px}
+.cta p{color:var(--mut);margin-bottom:28px;font-size:18px}
+.btn{display:inline-block;background:var(--ink);color:#fff;font-size:16px;padding:13px 24px;border-radius:8px;margin:0 6px}
+.btn.alt{background:var(--acc)}
+footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(--mut);text-align:center}
+</style></head><body>
+<nav><div class="wrap bar">
+  <a class="logo" href="./">De-Slop</a>
+  <div><a href="scorer.html">Slop Scorer</a> &nbsp;·&nbsp; <a href="https://github.com/usagineko7865-debug/deslop">GitHub</a></div>
+</div></nav>
+<header><div class="wrap">
+  <div class="eyebrow">The field guide</div>
+  <h1>Why AI-built websites all look the same.</h1>
+  <p class="lede">Ask Claude Code, Cursor, or Copilot for a landing page and you tend to get the same one. These are the 12 tells that give it away — and the specific fix for each.</p>
+</div></header>
+<main class="wrap"><div class="list">
+
+  <div class="tell"><div class="n">01</div><div><h3>The purple→blue gradient hero</h3><p>A diagonal <span class="mono">#6d28d9 → #2563eb</span> gradient behind white text is the single most recognizable "an AI made this" signal.</p><div class="fix"><b>Fix:</b> A flat background in a tinted near-white or ink. If you want depth, use one subtle tone shift, not a saturated two-color sweep.</div></div></div>
+
+  <div class="tell"><div class="n">02</div><div><h3>Centered headline + two buttons + three cards</h3><p>Headline, subtitle, a primary and ghost button, then "three feature cards in a row" — the default template every agent reaches for.</p><div class="fix"><b>Fix:</b> Break the symmetry. Left-align the hero, give one element the focus, and replace the 3-card grid with a list or a single strong statement.</div></div></div>
+
+  <div class="tell"><div class="n">03</div><div><h3>Emoji as section headers and bullet icons</h3><p>🚀 ✨ 💡 standing in for a real icon set reads as decoration chosen by a model, not a designer.</p><div class="fix"><b>Fix:</b> Use one consistent icon set (Lucide, Phosphor) with stroke weight matched to your text — or no icons at all.</div></div></div>
+
+  <div class="tell"><div class="n">04</div><div><h3>rounded-2xl everything, a shadow on every card</h3><p>The default shadcn/Tailwind look: large radii and <span class="mono">shadow-lg</span> on every surface, over a <span class="mono">bg-gray-50</span> canvas.</p><div class="fix"><b>Fix:</b> One small, consistent radius (4–8px). Prefer <b>1px hairline borders</b> over shadows; reserve shadows for true overlays.</div></div></div>
+
+  <div class="tell"><div class="n">05</div><div><h3>System font, no type scale</h3><p>Default font, random sizes, no hierarchy — the page has no typographic point of view.</p><div class="fix"><b>Fix:</b> Commit to a scale (12 · 14 · 16 · 20 · 28 · 40 · 56). One display size per screen, used once.</div></div></div>
+
+  <div class="tell"><div class="n">06</div><div><h3>Fake-cheery copy</h3><p>"Supercharge your workflow!", "Unlock the power of…", "Effortless, beautiful, magical." Hype with no specifics.</p><div class="fix"><b>Fix:</b> Lead with the concrete. "Exports to WebM in 8 seconds" beats "Supercharge your edits." Sentence case, no exclamation marks.</div></div></div>
+
+  <div class="tell"><div class="n">07</div><div><h3>Equal weight everywhere</h3><p>Every block competes for attention, so none wins. There's no focal point per screen.</p><div class="fix"><b>Fix:</b> Decide the one thing each view is for, make it dominant, and let everything else recede.</div></div></div>
+
+  <div class="tell"><div class="n">08</div><div><h3>Glassmorphism + neon glow as the identity</h3><p>Frosted blur panels and a colored glow used as the whole aesthetic rather than a single accent.</p><div class="fix"><b>Fix:</b> Use the effect once, if at all. An identity needs structure and type, not a filter.</div></div></div>
+
+  <div class="tell"><div class="n">09</div><div><h3>A rainbow of accent colors</h3><p>Every section a different hue, every button a new gradient. No restraint, no system.</p><div class="fix"><b>Fix:</b> Pick <b>one</b> accent and use it for under 10% of the surface — a link, one CTA, one underline.</div></div></div>
+
+  <div class="tell"><div class="n">10</div><div><h3>Over-rounded pill buttons with gradient fills</h3><p>Fully-rounded buttons, gradient background, drop shadow — three decorations on one control.</p><div class="fix"><b>Fix:</b> One primary button style (solid accent or high-contrast ink), one ghost. Consistent small radius, a real hover state, no glow.</div></div></div>
+
+  <div class="tell"><div class="n">11</div><div><h3>Center-aligned body text</h3><p>Paragraphs centered across the full width — hard to read and a reliable AI tell.</p><div class="fix"><b>Fix:</b> Left-align body text. Cap measure at 60–75 characters so lines stay readable.</div></div></div>
+
+  <div class="tell"><div class="n">12</div><div><h3>Animations on everything</h3><p>Everything fades, slides, and bounces on load; infinite loops as decoration.</p><div class="fix"><b>Fix:</b> Default to none. Add one or two purposeful transitions (150–200ms on hover/focus). Motion is rare, not ambient.</div></div></div>
+
+</div></main>
+<section class="cta"><div class="wrap">
+  <h2>Score your own UI against all 12.</h2>
+  <p>Paste your component or page code — it grades 0–100 and flags each tell, in your browser.</p>
+  <a class="btn alt" href="scorer.html">Open the Slop Scorer</a>
+  <a class="btn" href="https://github.com/usagineko7865-debug/deslop">Get the rules file</a>
+</div></section>
+<footer>De-Slop · free design rules for AI coding agents · MIT</footer>
+</body></html>

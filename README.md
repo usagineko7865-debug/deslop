@@ -50,7 +50,7 @@ Reject the first output if it still hits a tell — and cite the number.
 11. Center-aligned body text
 12. Animations on everything
 
-Each one ships with the rule that replaces it. [Read the full file →](RULES.md)
+Each one ships with the rule that replaces it. [Read the full file →](RULES.md) · [The field guide: why AI sites look the same →](https://usagineko7865-debug.github.io/deslop/guide.html)
 
 ## Is my UI already slop?
 
