@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://usagineko7865-debug.github.io/deslop/sitemap.xml
