@@ -54,7 +54,11 @@ Each one ships with the rule that replaces it. [Read the full file →](RULES.md
 
 ## Is my UI already slop?
 
-Paste your code into the **[Slop Scorer](https://usagineko7865-debug.github.io/deslop/scorer.html)** — it scores your UI 0–100 and tells you exactly which tells to fix. Runs entirely in your browser.
+Paste your code into the **[Slop Scorer](https://usagineko7865-debug.github.io/deslop/scorer.html)** — it scores your UI 0–100 and tells you exactly which tells to fix. Runs entirely in your browser, then hands you a card to share.
+
+![Slop Scorer result card](slop-card.png)
+
+**[Score your UI →](https://usagineko7865-debug.github.io/deslop/scorer.html)**
 
 ## Free vs Pro
 
