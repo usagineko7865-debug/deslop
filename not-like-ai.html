@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to make AI not look (or sound) like AI — writing, websites, images | De-Slop</title>
+<meta name="description" content="Why AI writing, websites, and images all look the same — and how to make them not sound like AI. Practical fixes for text, UI, and media, plus a free in-browser scorer.">
+<meta property="og:title" content="How to make AI not look like AI">
+<meta property="og:description" content="Practical fixes to stop AI writing, UI, and images looking AI-generated — plus a free scorer.">
+<link rel="canonical" href="https://usagineko7865-debug.github.io/deslop/not-like-ai.html">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--acc:#0071e3;--panel:#f5f5f7}
+body{background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:740px;margin:0 auto;padding:0 32px}
+nav{border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;height:56px;font-size:14px}
+.bar .logo{font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+h1{font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-.022em;max-width:18ch;margin-bottom:18px}
+.lede{font-size:20px;color:var(--mut);max-width:60ch}
+.q{padding:40px 0;border-bottom:1px solid var(--line)}
+.q h2{font-size:26px;font-weight:600;letter-spacing:-.018em;margin-bottom:14px}
+.q p{font-size:16.5px;color:#1d1d1f;margin-bottom:12px}
+.q p.m{color:var(--mut)}
+.q ul{margin:0 0 12px 2px;padding-left:20px}
+.q li{font-size:16px;color:var(--mut);margin-bottom:6px}
+.q .tool{font-size:15.5px;background:var(--panel);border-left:2px solid var(--acc);padding:11px 15px;border-radius:0 4px 4px 0}
+.cta{padding:60px 0 84px;text-align:center}
+.cta h2{font-size:27px;font-weight:600;letter-spacing:-.02em;margin-bottom:12px}
+.cta p{color:var(--mut);margin-bottom:24px;font-size:17px}
+.btn{display:inline-block;background:var(--acc);color:#fff;font-size:16px;padding:13px 22px;border-radius:8px;margin:0 5px}
+.btn.dark{background:var(--ink)}
+footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(--mut);text-align:center}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why does my writing sound like AI?","acceptedAnswer":{"@type":"Answer","text":"AI writing falls into recognizable patterns: words like 'delve', 'tapestry' and 'realm'; the 'not just X, but Y' sentence; openers like 'in today's fast-paced world'; hype verbs (unlock, leverage, elevate); hedges like 'it's important to note'; stacked transitions; and relentless rule-of-three lists. Removing these makes text read human."}},
+{"@type":"Question","name":"How do I make AI writing sound human?","acceptedAnswer":{"@type":"Answer","text":"Cut the throat-clearing intro, use fewer words, be specific with real numbers and names, take a clear position instead of hedging, vary sentence rhythm, and read it aloud. Then run it through a slop scorer and fix whatever tells it flags."}},
+{"@type":"Question","name":"How do I make an AI-generated website look less like AI?","acceptedAnswer":{"@type":"Answer","text":"Avoid the defaults an AI coding agent reaches for: the purple-to-blue gradient hero, three emoji feature cards, rounded-2xl with a shadow on everything, centered body text, and fake-cheery copy. Pick one opinionated design direction, one accent color, a real type scale, and hairline borders over shadows."}},
+{"@type":"Question","name":"How do I make AI images look less AI?","acceptedAnswer":{"@type":"Answer","text":"Check hands, fingers and teeth; avoid scenes needing legible text; add grain and texture to kill waxy skin; blur or composite warped backgrounds; break eerie symmetry; and grade toward real film instead of max saturation."}},
+{"@type":"Question","name":"Is there a tool to check if something looks AI-generated?","acceptedAnswer":{"@type":"Answer","text":"De-Slop has two free in-browser scorers: one grades UI code and one grades writing, flagging the common AI tells and scoring 0-100. They are heuristic checks meant as a nudge, not an authoritative detector."}}
+]}
+</script>
+</head><body>
+<nav><div class="wrap bar">
+  <a class="logo" href="./">De-Slop</a>
+  <div><a href="scorer.html">UI Scorer</a> · <a href="writing-scorer.html">Writing</a> · <a href="https://github.com/usagineko7865-debug/deslop">GitHub</a></div>
+</div></nav>
+<header><div class="wrap">
+  <div class="eyebrow">Practical guide</div>
+  <h1>How to make AI not look like AI.</h1>
+  <p class="lede">The fastest way to spot AI output is that it all looks the same — in writing, in websites, in images. Here's why that happens, and exactly how to make what you make read like a person did it.</p>
+</div></header>
+<main class="wrap">
+
+  <div class="q">
+    <h2>Why does my writing sound like AI?</h2>
+    <p>Because language models drift toward the same patterns. The usual tells:</p>
+    <ul>
+      <li>Words like <i>delve</i>, <i>tapestry</i>, <i>realm</i>, <i>testament to</i>, <i>navigating the</i></li>
+      <li>The "not just X, but Y" sentence, on repeat</li>
+      <li>Openers like "in today's fast-paced world"</li>
+      <li>Hype verbs: unlock, leverage, elevate, supercharge, seamless, robust</li>
+      <li>Hedges: "it's important to note that…"</li>
+      <li>Stacked transitions (Moreover, Furthermore, Additionally) and relentless rule-of-three lists</li>
+    </ul>
+    <div class="tool">See exactly which ones your text hits with the free <a href="writing-scorer.html">Writing Slop Scorer</a>.</div>
+  </div>
+
+  <div class="q">
+    <h2>How do I make AI writing sound human?</h2>
+    <p>Fix the tells, then fix the rhythm:</p>
+    <ul>
+      <li>Cut the first sentence — it's almost always throat-clearing.</li>
+      <li>Be specific: real numbers, real names, real dates. Vagueness is the tell.</li>
+      <li>Take a position. Models hedge; people commit.</li>
+      <li>Vary sentence length. A short one lands. Read it aloud — if it sounds like a press release, rewrite it.</li>
+    </ul>
+    <p class="m">The full checklist is in the free <a href="https://github.com/usagineko7865-debug/deslop/blob/main/WRITING.md">writing rules file</a> you can paste into your AI prompt.</p>
+  </div>
+
+  <div class="q">
+    <h2>How do I make an AI-generated website look less like AI?</h2>
+    <p>AI coding agents default to the same page. Avoid these, and your site stops looking machine-made:</p>
+    <ul>
+      <li>The purple→blue gradient hero</li>
+      <li>Centered headline, two buttons, three emoji cards in a row</li>
+      <li><code>rounded-2xl</code> and a shadow on everything, over a gray background</li>
+      <li>System font with no type scale; center-aligned body text; "Supercharge your workflow" copy</li>
+    </ul>
+    <p>Instead: pick one opinionated direction, one accent color, a real type scale, and hairline borders over shadows.</p>
+    <div class="tool">Paste your code into the <a href="scorer.html">UI Slop Scorer</a>, or drop the <a href="https://github.com/usagineko7865-debug/deslop">rules file</a> into your coding agent. Full breakdown in the <a href="guide.html">field guide</a>.</div>
+  </div>
+
+  <div class="q">
+    <h2>How do I make AI images look less AI?</h2>
+    <ul>
+      <li>Check hands, fingers and teeth — the classic giveaway.</li>
+      <li>Avoid scenes that need legible text; add real type in post.</li>
+      <li>Add grain and texture to kill the waxy, airbrushed skin.</li>
+      <li>Blur or composite warped backgrounds; break eerie symmetry; match accessories.</li>
+      <li>Grade toward a real film look instead of maxed saturation.</li>
+    </ul>
+    <div class="tool">The <a href="ai-media-tells.html">media field guide</a> covers images and video in full.</div>
+  </div>
+
+  <div class="q">
+    <h2>Why does everything AI makes look the same?</h2>
+    <p>A model is trained to produce the most likely output — which is, by definition, the average. The average website, the average sentence, the average portrait. Looking less like AI means deliberately moving away from that average: choosing a direction and committing to it. That's the whole idea behind De-Slop.</p>
+  </div>
+
+</main>
+<section class="cta"><div class="wrap">
+  <h2>Check your own work in 10 seconds.</h2>
+  <p>Free, in your browser. No sign-up.</p>
+  <a class="btn" href="scorer.html">Score your UI</a>
+  <a class="btn dark" href="writing-scorer.html">Score your writing</a>
+</div></section>
+<footer>De-Slop · kill the AI tells in UI, writing, and media · <a href="https://github.com/usagineko7865-debug/deslop">MIT</a></footer>
+</body></html>
