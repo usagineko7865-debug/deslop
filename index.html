@@ -1,6 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>De-Slop — design rules that stop your AI shipping the same website</title>
+<title>De-Slop — kill the AI tells in your UI, your writing, and your media</title>
+<meta name="description" content="Everything AI makes looks like AI. De-Slop is the free rules and in-browser scorers that fix it — for your UI and your writing now, images and video next.">
+<meta property="og:title" content="De-Slop — kill the AI tells">
+<meta property="og:description" content="Free rules and scorers that stop AI output looking like AI. UI and writing now; images and video next.">
 <style>
   :root{
     --bg:#ffffff; --bg2:#f5f5f7; --ink:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7;
@@ -17,39 +20,44 @@
   .link::after{content:" ›"}
   .link:hover{text-decoration:underline}
 
-  /* nav */
   header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
   .bar{display:flex;align-items:center;justify-content:space-between;height:52px;max-width:980px;margin:0 auto;padding:0 32px}
   .mark{font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
-  nav{display:flex;gap:28px;font-size:13px;color:var(--ink)}
+  nav{display:flex;gap:26px;font-size:13px;color:var(--ink)}
   nav a{color:var(--ink);opacity:.8}nav a:hover{opacity:1}
 
-  /* hero */
-  .hero{text-align:center;padding:110px 0 96px}
+  .hero{text-align:center;padding:106px 0 90px}
   .eyebrow{font-size:19px;font-weight:600;color:var(--accent);margin-bottom:10px;letter-spacing:-.01em}
-  .hero h1{font-size:80px;font-weight:700;letter-spacing:-.035em;line-height:1.05;max-width:16ch;margin:0 auto}
-  .hero .sub{font-size:26px;font-weight:400;color:#1d1d1f;margin:24px auto 0;max-width:44ch;line-height:1.35;letter-spacing:-.01em}
+  .hero h1{font-size:76px;font-weight:700;letter-spacing:-.035em;line-height:1.05;max-width:15ch;margin:0 auto}
+  .hero .sub{font-size:25px;font-weight:400;color:#1d1d1f;margin:24px auto 0;max-width:46ch;line-height:1.35;letter-spacing:-.01em}
   .hero .muted{color:var(--muted)}
-  .hero .ctas{margin-top:34px;display:flex;gap:30px;justify-content:center;align-items:center;flex-wrap:wrap}
-  .btn{background:var(--accent);color:#fff;font-size:17px;font-weight:400;padding:12px 24px;border-radius:980px;border:none;transition:background .2s}
+  .hero .ctas{margin-top:34px;display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;font-size:17px;font-weight:400;padding:12px 24px;border-radius:980px;border:none;transition:background .2s;display:inline-block}
   .btn:hover{background:#0077ed}
+  .btn.dark{background:var(--ink)}
   .trust{margin-top:22px;font-size:13px;color:var(--muted)}
   .trust b{color:#1d1d1f;font-weight:500}
 
-  /* sections */
   .sec{padding:100px 0}
   .sec.alt{background:var(--bg2)}
   .sec h2{font-size:48px;font-weight:700;letter-spacing:-.03em;text-align:center;line-height:1.08}
-  .sec .lede{font-size:21px;color:var(--muted);text-align:center;max-width:52ch;margin:16px auto 0;line-height:1.4}
+  .sec .lede{font-size:21px;color:var(--muted);text-align:center;max-width:54ch;margin:16px auto 0;line-height:1.4}
 
-  /* before / after */
+  /* surfaces */
+  .surf{margin-top:54px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .scard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px 28px;display:flex;flex-direction:column}
+  .scard .k{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+  .scard h3{font-size:23px;font-weight:700;letter-spacing:-.02em;margin-bottom:9px}
+  .scard p{font-size:15px;color:var(--muted);line-height:1.5;margin-bottom:18px;flex:1}
+  .scard .go{font-size:15px;font-weight:400}
+  .scard .soon{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
   .ba{margin-top:54px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
   .frame{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.04)}
   .frame .cap{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px;font-weight:500;color:var(--muted)}
   .dot{width:9px;height:9px;border-radius:50%}
   .dot.r{background:#ff5f57}.dot.g{background:#28c840}
   .frame .body{height:330px;min-width:0;overflow:hidden;position:relative}
-  /* slop mini */
   .slop{height:100%;background:#f9fafb;display:flex;align-items:center;justify-content:center;padding:28px}
   .slop .h{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:16px;padding:24px 18px;text-align:center;width:100%;box-shadow:0 12px 26px rgba(0,0,0,.16)}
   .slop .h h3{font-size:19px;font-weight:800;margin-bottom:7px}
@@ -59,7 +67,6 @@
   .slop .h .bb span.o{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5)}
   .slop .cc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
   .slop .cc div{background:#fff;border-radius:9px;box-shadow:0 7px 16px rgba(0,0,0,.07);padding:11px 6px;text-align:center;font-size:17px}
-  /* deslop mini — GAFA clean */
   .clean{height:100%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 30px}
   .clean .eb{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:8px}
   .clean h3{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.08;max-width:14ch;margin-bottom:10px}
@@ -68,7 +75,6 @@
   .clean .r .c{background:var(--accent);color:#fff;border-radius:980px;padding:9px 18px;font-size:13px}
   .clean .r .g{color:var(--accent);font-size:13px}
 
-  /* tells */
   .tells{max-width:820px;margin:54px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
   .tell{display:flex;gap:16px;padding:20px 0;border-top:1px solid var(--line)}
   .tell .num{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:3px;min-width:24px}
@@ -76,7 +82,6 @@
   .tell p b{font-weight:600}
   .more{text-align:center;margin-top:30px;color:var(--muted);font-size:15px}
 
-  /* pricing */
   .cards{margin-top:54px;display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:840px;margin-left:auto;margin-right:auto}
   .pcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:38px 34px}
   .pcard .tier{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.01em}
@@ -88,39 +93,65 @@
   .pcard li::before{content:"✓";color:var(--accent);font-weight:700}
   .pcard .go{display:inline-block;margin-top:22px}
 
-  /* install */
-  .code{max-width:760px;margin:46px auto 0;background:#1d1d1f;color:#f5f5f7;border-radius:16px;padding:26px 28px;font-family:var(--mono);font-size:14px;line-height:1.75;letter-spacing:0}
+  .code{max-width:760px;margin:46px auto 0;background:#1d1d1f;color:#f5f5f7;border-radius:16px;padding:26px 28px;font-family:var(--mono);font-size:14px;line-height:1.75;letter-spacing:0;overflow-x:auto}
   .code .c{color:#86868b}.code .a{color:#64d2ff}
 
   footer{padding:46px 0;border-top:1px solid var(--line);background:var(--bg2)}
   .foot{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
   @media(max-width:820px){
-    .hero{padding:72px 0 60px}.hero h1{font-size:46px}.hero .sub{font-size:20px}
-    .sec h2{font-size:34px}.ba,.tells,.cards{grid-template-columns:1fr}nav{display:none}
+    .hero{padding:72px 0 56px}.hero h1{font-size:44px}.hero .sub{font-size:20px}
+    .sec{padding:72px 0}.sec h2{font-size:32px}.ba,.tells,.cards,.surf{grid-template-columns:1fr}nav{display:none}
   }
 </style></head>
 <body>
 <header><div class="bar">
   <div class="mark">De&#8202;Slop</div>
-  <nav><a href="#proof">Proof</a><a href="#tells">The 12 tells</a><a href="#inside">Pricing</a><a href="#install">Get it</a></nav>
+  <nav><a href="#surfaces">What it covers</a><a href="scorer.html">UI Scorer</a><a href="writing-scorer.html">Writing Scorer</a><a href="#install">Get the rules</a></nav>
 </div></header>
 
 <section class="wrap hero">
-  <div class="eyebrow">Design rules for AI coding agents</div>
-  <h1>Your agent writes code.</h1>
-  <p class="sub">It also writes <span style="color:#1d1d1f;font-weight:500">the same website as everyone else.</span> <span class="muted">De-Slop is one file that fixes that.</span></p>
+  <div class="eyebrow">Kill the AI tells</div>
+  <h1>Everything AI makes looks like AI.</h1>
+  <p class="sub">The gradient hero. The em-dash essay. The waxy render. <span class="muted">De-Slop is the rules — and the scorers — that fix it.</span></p>
   <div class="ctas">
-    <a href="#install" class="btn">Get the rules</a>
-    <a href="#proof" class="link">See before and after</a>
+    <a href="scorer.html" class="btn">Score your UI</a>
+    <a href="writing-scorer.html" class="btn dark">Score your writing</a>
   </div>
-  <p class="trust">Works with <b>Claude Code · Cursor · Copilot · Windsurf</b> — any agent that reads a rules file. MIT licensed.</p>
+  <p class="trust">Free and in your browser. Rules work with <b>Claude Code · Cursor · Copilot · Windsurf</b>. MIT licensed.</p>
 </section>
 
-<section class="sec alt" id="proof">
+<section class="sec alt" id="surfaces">
+  <div class="wrap">
+    <h2>One tell, three surfaces.</h2>
+    <p class="lede">AI leaves the same fingerprints everywhere it touches. De-Slop removes them — one surface at a time.</p>
+    <div class="surf">
+      <div class="scard">
+        <div class="k">Interface</div>
+        <h3>Your UI</h3>
+        <p>A free rules file your coding agent reads, plus a scorer that grades any UI code 0–100 and names each tell to fix.</p>
+        <a href="scorer.html" class="link go">Open the UI Scorer</a>
+      </div>
+      <div class="scard">
+        <div class="k">Writing · beta</div>
+        <h3>Your words</h3>
+        <p>Paste an email, post, or docs. It flags the writing tells — <i>delve</i>, <i>not just X but Y</i>, em-dash overuse, hype verbs — and scores you.</p>
+        <a href="writing-scorer.html" class="link go">Open the Writing Scorer</a>
+      </div>
+      <div class="scard">
+        <div class="k">Images &amp; video · next</div>
+        <h3>Your media</h3>
+        <p>Warped hands, garbled text, waxy skin, flicker, morphing motion. The field guide covers the tells and the fixes today; a scorer is next.</p>
+        <a href="ai-media-tells.html" class="link go">Read the media guide</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="proof">
   <div class="wrap">
     <h2>Same prompt.<br>One followed the rules.</h2>
-    <p class="lede">Left: what an agent ships by default. Right: the same brief, de-slopped. Not one house style — the rules make your agent pick a direction and commit. This is one of six.</p>
+    <p class="lede">Left: what a coding agent ships by default. Right: the same brief, de-slopped. Not one house style — the rules make your agent pick a direction and commit.</p>
     <div class="ba">
       <div class="frame">
         <div class="cap"><span class="dot r"></span> Default output</div>
@@ -142,9 +173,9 @@
   </div>
 </section>
 
-<section class="sec" id="tells">
+<section class="sec alt" id="tells">
   <div class="wrap">
-    <h2>The 12 tells.</h2>
+    <h2>The 12 UI tells.</h2>
     <p class="lede">The patterns that make a page read as machine-made. De-Slop names each one and hands your agent the rule that replaces it.</p>
     <div class="tells">
       <div class="tell"><span class="num">01</span><p>The <b>purple→blue gradient hero</b>.</p></div>
@@ -156,62 +187,53 @@
       <div class="tell"><span class="num">07</span><p>Equal weight everywhere, <b>no focal point</b>.</p></div>
       <div class="tell"><span class="num">08</span><p>Glassmorphism and neon glow as the <b>whole identity</b>.</p></div>
     </div>
-    <p class="more">Plus four more — and the color, type and layout system that replaces them.</p>
+    <p class="more">Plus four more — see the <a href="guide.html">field guide</a>, with the fix for each.</p>
   </div>
 </section>
 
-<section class="sec" id="peek">
-  <div class="wrap">
-    <h2>A look inside the file.</h2>
-    <p class="lede">No black box. It's plain markdown your agent reads as guidance — opinionated, specific, editable.</p>
-    <div class="code"><span class="c"># De-Slop — excerpt</span><br><br><span class="a">## Color — a system, not a gradient</span><br>- Background: NOT pure #fff, NOT gray-50. A near-white with a tint.<br>- ONE accent. Use it for &lt;10% of the surface.<br>- Borders over shadows: 1px hairlines beat shadow-lg.<br><br><span class="a">## Type — install a scale</span><br>- Sizes: 12 · 14 · 16 · 20 · 28 · 40 · 56. Don't freestyle.<br>- One display size per screen, used once.<br>- Body is left-aligned. Measure 60–75ch.</div>
-    <p class="more">It's guidance, not a compiler — agents don't obey perfectly. Reject the first output if it still hits a tell, and cite the number.</p>
-  </div>
-</section>
-
-<section class="sec alt" id="inside">
+<section class="sec" id="inside">
   <div class="wrap">
     <h2>Start free.</h2>
-    <p class="lede">The rules are free forever. Upgrade when you want it done, not just guided.</p>
+    <p class="lede">The rules and both scorers are free forever. A Pro pack is coming for teams that want it done, not just guided.</p>
     <div class="cards">
       <div class="pcard">
         <div class="tier">Free core</div>
         <div class="price">$0</div>
         <ul>
-          <li>The rules file (CLAUDE.md / .cursorrules)</li>
+          <li>The rules file (CLAUDE.md / .cursorrules / .mdc)</li>
+          <li>The UI Scorer and the Writing Scorer</li>
           <li>The 12 tells, with what to do instead</li>
-          <li>Color, type-scale and layout system</li>
-          <li>The before / after demo</li>
+          <li>The field guides for UI and media</li>
         </ul>
-        <a href="#install" class="link go">Get it on GitHub</a>
+        <a href="https://github.com/usagineko7865-debug/deslop" class="link go">Get it on GitHub</a>
       </div>
       <div class="pcard">
         <div class="tier">Pro pack</div>
-        <div class="price">$24 <small>one-time</small></div>
+        <div class="price">Coming soon</div>
         <ul>
           <li>Rule files for Next, Tailwind, shadcn, SwiftUI</li>
           <li>Ready-to-paste components, built to the rules</li>
           <li>Six finished directions to choose from</li>
-          <li>A prompt that audits any page for slop</li>
+          <li>A slop check for your pull requests</li>
         </ul>
-        <a href="#" class="link go">Get the Pro pack</a>
+        <a href="https://github.com/usagineko7865-debug/deslop" class="link go">★ Star to get notified</a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sec" id="install">
+<section class="sec alt" id="install">
   <div class="wrap">
     <h2>Two lines to install.</h2>
     <p class="lede">Drop it in the repo root. Your agent reads it on the next prompt.</p>
-    <div class="code"><span class="c"># add the rules to your project</span><br>curl -o CLAUDE.md https://deslop.dev/<span class="a">rules.md</span><br><br><span class="c"># then tell your agent</span><br>"Follow the de-slop rules. Pick a direction and state it."</div>
-    <div style="text-align:center;margin-top:34px"><a href="#" class="btn">Star on GitHub</a></div>
-    <p class="more">Next on the roadmap: a <b style="color:#1d1d1f;font-weight:500">slop check</b> that flags AI-default UI in your pull requests.</p>
+    <div class="code"><span class="c"># add the rules to your project</span><br>curl -o CLAUDE.md https://raw.githubusercontent.com/usagineko7865-debug/deslop/main/<span class="a">RULES.md</span><br><br><span class="c"># then tell your agent</span><br>"Follow the de-slop rules. Pick a direction and state it."</div>
+    <div style="text-align:center;margin-top:34px"><a href="https://github.com/usagineko7865-debug/deslop" class="btn">Star on GitHub</a></div>
+    <p class="more">On the roadmap: a <b style="color:#1d1d1f;font-weight:500">slop check</b> for pull requests, and a scorer for images and video.</p>
   </div>
 </section>
 
 <footer><div class="wrap foot">
-  <div>De&#8202;Slop — design rules for AI coding agents</div>
+  <div>De&#8202;Slop — kill the AI tells in UI, writing, and media</div>
   <div>Built by どんぐりラボ · <a href="https://x.com/pgpg399">@pgpg399</a></div>
 </div></footer>
 </body></html>
